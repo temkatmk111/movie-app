@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { GENRES, getNowPlayingMovies } from "@/libs/tmdb";
 import { ArrowLeft, Calendar, Star } from "lucide-react";
 
+
 import { Booking } from "./booking";
 import {
   Popover,
@@ -66,7 +67,7 @@ const page = async ({ params }: { params: Promise<{ id: string }> }) => {
               <div className="h-7 w-fit flex items-center justify-center border  border-[#525252] rounded-full px-3 bg-black text-white font-semibold">
                 Hall {movie?.hall}
               </div>
-              <div className=" text-white text-[50px] font-black w-2xl">
+              <div className=" text-white text-[50px] font-black w-2xl ">
                 {movie?.title}{" "}
               </div>
               <div className="flex flex-row">
@@ -78,7 +79,7 @@ const page = async ({ params }: { params: Promise<{ id: string }> }) => {
                   <span className="mx-1 text-[#D4D4D8]">|</span>
                 </div>
                 <div>{movieDetail.runtime} min</div>
-                <span className="mx-1 text-[#D4D4D8]">|</span>
+                <span className="mx-1  text-[#D4D4D8]">|</span>
                 <div className="text-[#D4D4D8]">
                   {movie?.genre_ids?.map((id) => GENRES[id]).join(" • ")}
                 </div>
@@ -102,8 +103,8 @@ const page = async ({ params }: { params: Promise<{ id: string }> }) => {
                     </button>
                   }
                 />
-                <PopoverContent className="w-80">
-                  <div><iframe
+                <PopoverContent className="w-fit">
+                  <div className="w-200 "><iframe
           className="aspect-video w-full rounded-lg"
           src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(movieDetail.videos?.results?.[0]?.key)}?autoplay=1&mute=1`}
           title={`${movie?.title} trailer`}
