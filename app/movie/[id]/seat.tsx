@@ -34,9 +34,9 @@ export const Seat = ({
   const totalSeat = hall.columns * hall.rows - hall.removed.length;
   return (
     <div>
-      <div className="flex flex-row gap-5">
-        <div className="w-153 flex-col rounded-[18px] border p-10  dark:bg-[#171717]  dark:border-[#171717]">
-          <div className="mb-10 flex items-center justify-center rounded-3xl border border-transparent border-t-red-500 pt-2 text-[14px] font-semibold">
+      <div className=" flex-row gap-5">
+        <div className=" flex-col rounded-[18px] border p-10  dark:bg-[#171717]  dark:border-[#171717]">
+          <div className="mb-10 flex items-center justify-center rounded-3xl border border-transparent  border-t-red-500 pt-2 text-[14px] font-semibold">
             Screen this way
           </div>
 

@@ -12,7 +12,7 @@ export const Time = ({
   const days = Array.from({ length: 7 }, (_, index) => addDays(today, index));
 
   return (
-    <div className="mb-7 flex gap-2">
+    <div className="mb-7 flex flex-wrap gap-2">
       {days.map((day, index) => (
         <button
           type="button"

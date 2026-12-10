@@ -1,16 +1,16 @@
 import { HALLS } from "@/components/constants/halls";
-import { PopoverContent, PopoverHeader } from "@/components/ui/popover";
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverTitle,
-  PopoverDescription,
-} from "@/components/ui/popover";
-import { Button } from "@base-ui/react/button";
+import { PopoverContent } from "@/components/ui/popover";
+import { Popover, PopoverTrigger } from "@/components/ui/popover";
+import { useRouter } from "next/navigation";
 import { addDays, format } from "date-fns";
 import { Armchair, MoveRight, ShieldCheck } from "lucide-react";
+import type { UseFormReturn } from "react-hook-form";
+import { registerSchema, type registerValue } from "./schema/register.schema";
+import { Name } from "./input/name";
+import { PhoneNumber } from "./input/number";
 
 export const Pay = ({
+  form,
   seat,
   date,
   time,
@@ -21,8 +21,10 @@ export const Pay = ({
   date: number | null;
   time: number;
   movie: Movie;
+  form: UseFormReturn<registerValue>;
   toggleSeat: (seatId: string) => void;
 }) => {
+  const { push } = useRouter();
   const selectedDate =
     date === null ? null : format(addDays(new Date(), date), "eee, LLL d");
 
@@ -35,6 +37,17 @@ export const Pay = ({
 
   const vipCount = seat.length - standardCount;
   const total = standardCount * 20_000 + vipCount * 40_000;
+  const isSubData = (values: registerValue) => ({
+    ...values,
+    seat,
+    date,
+    time,
+    movieId: movie.id,
+    total,
+  });
+  
+  const watchedValues = form.watch();
+  const isRegistrationValid = registerSchema.safeParse(watchedValues).success;
 
   return (
     <div className="h-fit w-75 rounded-[18px] border flex flex-col dark:bg-[#171717] dark:border-[#171717] p-6">
@@ -81,14 +94,15 @@ export const Pay = ({
           render={
             <button
               type="button"
-              className="w-full h-12 rounded-[10px] flex items-center justify-center border mb-5 "
+              disabled={seat.length === 0 ? true : false}
+              className="w-full h-12 rounded-[10px] flex items-center justify-center border mb-5 disabled:opacity-50 "
             >
               Continue <MoveRight />
             </button>
           }
         ></PopoverTrigger>
-        <PopoverContent className="w-129 h-135 flex flex-col gap-2.5 p-5 ">
-          <div >
+        <PopoverContent className="w-129 h-135 flex flex-col gap-2.5 p-5  ">
+          <div>
             <div className="text-[27px]">You're almost there.</div>
             <div className="text-[16px] text-[#A1A1A1] ">
               Add your details to reserve these seats. No payment is collected
@@ -96,11 +110,41 @@ export const Pay = ({
             </div>
             <div className="w-full  rounded-[14px] p-3 flex flex-col gap-1 border border-[#525252] ">
               <div className="text-[14px] font-semibold">{movie.title}</div>
-              <div className="text-[12px] text-[#A1A1A1]">{selectedDate} • {movie.time} • Seats <span > {seat.join( ",")}</span> </div>
-              <div className="text-14 border-t pt-3.25 border-[#525252] flex flex-row justify-between"><span>{seat.length}</span> <span>{total}</span></div>
+              <div className="text-[12px] text-[#A1A1A1]">
+                {selectedDate} • {movie.time} • Seats{" "}
+                <span> {seat.join(",")}</span>{" "}
+              </div>
+              <div className="text-14 border-t pt-3.25 border-[#525252] flex flex-row justify-between mb-3.5">
+                <span>{seat.length}</span> <span>{total}</span>
+              </div>
             </div>
-            <button type="button" className=" text-[14px] w-full h-12 rounded-[10px] justify-center items-center bg-black dark:bg-white flex text-white dark:text-black  gap-2"><ShieldCheck className="w-4"/> Confirm booking • ₮ {total}</button>
-            <div className="text-[#737373] text-[10px] ">Keep your ticket link private. Your QR code is your entry pass. </div>
+            <Name control={form.control} name="name" />
+            <PhoneNumber control={form.control} name="phoneNumber" />
+
+            <button
+              type="button"
+              onClick={form.handleSubmit(
+                (values) => {
+                  const booking = isSubData(values);
+                  console.log("Booking data:", booking);
+
+                  const ticketId = crypto.randomUUID();
+                  sessionStorage.setItem(ticketId, JSON.stringify(booking));
+                  push(`/ticket/${ticketId}`);
+                },
+                (errors) => {
+                  console.log("Booking validation errors:", errors);
+                },
+              )}
+              className=" text-[14px] w-full h-12 rounded-[10px] justify-center items-center bg-black dark:bg-white flex text-white dark:text-black gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ShieldCheck className="w-4" /> Confirm booking • ₮ {total}
+            </button>
+
+            <div className="text-[#737373] text-[10px] ">
+              Keep your ticket link private. Your QR code is your entry
+              pass.{" "}
+            </div>
           </div>
         </PopoverContent>
       </Popover>

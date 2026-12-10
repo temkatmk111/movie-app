@@ -5,11 +5,13 @@ export const useBook = () => {
   const [time, setTime] = useState<number>(0);
   const [seat, setSeat] = useState<string[]>([]);
   const [isOpen, setIsOpen] = useState(false);
+  
 
   const handleDate = (value: number) => {
     setDate(value);
     setTime(0);
     setSeat([]);
+    
   };
 
   const handleTime = (value: number) => {
