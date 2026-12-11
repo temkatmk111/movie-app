@@ -112,7 +112,7 @@ export function TicketView({
               <div className="flex flex-col justify-center items-center w-full">
                 <QRCodeSVG
                   className="flex justify-center items-center w-fit p-1 bg-white"
-                  value={`https://ticket/${ticket.ticketId}/`}
+                  value={`https://movie-app-pied-delta.vercel.app/ticket/${ticket.ticketId}?q=1/`}
                 />
                 <div className="text-[12px] font-semibold">
                   Scan at the entrance
@@ -128,8 +128,18 @@ export function TicketView({
           Download it or take a screenshot with the QR code visible.
         </div>
         <div className="flex gap-2 mt-4">
-          <button type="button" className="flex h-12 w-62 rounded-[7px] items-center justify-center bg-black dark:bg-white text-white dark:text-black "><ArrowDown className="w-5"/> Download ticket</button>
-          <button type="button" className="w-24 h-12 rounded-[7px] items-center justify-center border border-[border-input] ">Share</button>
+          <button
+            type="button"
+            className="flex h-12 w-62 rounded-[7px] items-center justify-center bg-black dark:bg-white text-white dark:text-black "
+          >
+            <ArrowDown className="w-5" /> Download ticket
+          </button>
+          <button
+            type="button"
+            className="w-24 h-12 rounded-[7px] items-center justify-center border border-[border-input] "
+          >
+            Share
+          </button>
         </div>
       </div>
     </div>
