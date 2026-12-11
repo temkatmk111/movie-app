@@ -25,7 +25,7 @@ export const Name = ({ control, name }: registerValueProps) => {
           id="name"
           placeholder="Your full name"
           type="text"
-          autoComplete="name"
+          autoComplete="off"
           className="border border-[#737373] h-12 rounded-[10px] px-3"
           aria-invalid={fieldState.invalid}
           aria-describedby={fieldState.error ? "name-error" : undefined}

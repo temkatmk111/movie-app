@@ -9,6 +9,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
+export const instant = false;
+
 const page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
   const movies = await getNowPlayingMovies();
@@ -26,7 +28,6 @@ const page = async ({ params }: { params: Promise<{ id: string }> }) => {
   if (!movieDetail) {
     notFound();
   }
-
 
   const backdropUrl = movie?.backdrop_path
     ? `https://image.tmdb.org/t/p/original${movie.backdrop_path}`

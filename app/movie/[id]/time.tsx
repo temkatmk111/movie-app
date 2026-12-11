@@ -1,5 +1,7 @@
 "use client";
+
 import { addDays, format } from "date-fns";
+import { useEffect, useState } from "react";
 
 export const Time = ({
   selectedIndex,
@@ -8,8 +10,12 @@ export const Time = ({
   selectedIndex: number | null;
   click: (index: number) => void;
 }) => {
-  const today = new Date();
-  const days = Array.from({ length: 7 }, (_, index) => addDays(today, index));
+  const [days, setDays] = useState<Date[]>([]);
+
+  useEffect(() => {
+    const today = new Date();
+    setDays(Array.from({ length: 7 }, (_, index) => addDays(today, index)));
+  }, []);
 
   return (
     <div className="mb-7 flex flex-wrap gap-2">

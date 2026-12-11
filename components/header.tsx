@@ -18,7 +18,7 @@ export const HeaderLay = () => {
       <div className="  flex flex-row gap-4 justify-center items-center">
         <div className=" text-[14px]">Now showing</div>
 
-        <Link href={"scan"}
+        <Link href={"/scan"}
           className="h-8 w-8 flex justify-center items-center"
           
         >

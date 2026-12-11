@@ -15,7 +15,7 @@ export const PhoneNumber= ({ control, name }: registerValueProps) => {
         id="phoneNumber"
         placeholder="only 8 digits"
         type="text"
-        autoComplete="name"
+        autoComplete="off"
         className="border border-[#737373] h-12 rounded-[10px] px-3"
         aria-invalid={fieldState.invalid}
         aria-describedby={fieldState.error ? "name-error" : undefined}

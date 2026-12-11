@@ -4,6 +4,7 @@ import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { useRouter } from "next/navigation";
 import { addDays, format } from "date-fns";
 import { Armchair, MoveRight, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { registerSchema, type registerValue } from "./schema/register.schema";
 import { Name } from "./input/name";
@@ -25,8 +26,18 @@ export const Pay = ({
   toggleSeat: (seatId: string) => void;
 }) => {
   const { push } = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [bookingError, setBookingError] = useState("");
+  const [today, setToday] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setToday(new Date());
+  }, []);
+
   const selectedDate =
-    date === null ? null : format(addDays(new Date(), date), "eee, LLL d");
+    date === null || today === null
+      ? null
+      : format(addDays(today, date), "eee, LLL d");
 
   const hall = HALLS[movie.hall as keyof typeof HALLS];
 
@@ -37,15 +48,77 @@ export const Pay = ({
 
   const vipCount = seat.length - standardCount;
   const total = standardCount * 20_000 + vipCount * 40_000;
-  const isSubData = (values: registerValue) => ({
-    ...values,
-    seat,
-    date,
-    time,
-    movieId: movie.id,
-    total,
-  });
-  
+
+  const handleBooking = form.handleSubmit(
+    async (values) => {
+      setIsSubmitting(true);
+      setBookingError("");
+
+      try {
+        const response = await fetch("/api/takenSeat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            movieId: movie.id,
+            date,
+            time,
+            seats: seat,
+          }),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          setBookingError(
+            result.conflicts?.length
+              ? `Seats already taken: ${result.conflicts.join(", ")}`
+              : (result.error ?? "Could not reserve these seats"),
+          );
+          return;
+        }
+
+        const ticketId = crypto.randomUUID();
+        const booking = isSubData(values, ticketId);
+
+        const ticketResponse = await fetch("/api/ticket", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(booking),
+        });
+
+        const ticketResult = await ticketResponse.json();
+
+        if (!ticketResponse.ok) {
+          setBookingError(ticketResult.error ?? "Could not create the ticket");
+          return;
+        }
+
+        push(`/ticket/${ticketId}`);
+      } catch (error) {
+        console.error(error);
+        setBookingError("Could not reserve these seats. Try again.");
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    (errors) => console.log("Booking validation errors:", errors),
+  );
+
+  const isSubData = (values: registerValue, ticketId: string) => {
+    return {
+      ...values,
+      seat,
+      date,
+      time,
+      movieId: movie.id,
+      Title: movie.title,
+      movieImage: movie.poster_path,
+      movieHall: movie.hall,
+      total,
+      ticketId,
+    };
+  };
+
   const watchedValues = form.watch();
   const isRegistrationValid = registerSchema.safeParse(watchedValues).success;
 
@@ -76,7 +149,7 @@ export const Pay = ({
                 type="button"
                 key={seatId}
                 onClick={() => toggleSeat(seatId)}
-                className="rounded-md border  px-2 py-1 text-sm"
+                className="rounded-md border px-2 py-1 text-sm"
               >
                 {seatId} {isVip ? "₮40,000" : "₮20,000"}
               </button>
@@ -84,35 +157,36 @@ export const Pay = ({
           })}
         </div>
       )}
-      <div className="w-full border border-[#A1A1A1]"></div>
+      <div className="w-full border border-[#A1A1A1]" />
       <div className="flex flex-row w-full border-t-0.5 h-15 border-t-[#A1A1A1] justify-between items-center">
         <div className="text-[14px] text-[#A1A1A1]">{seat.length} seats</div>
-        <div className=" font-bold text-[24px] ">₮{total}</div>
+        <div className="font-bold text-[24px]">₮{total}</div>
       </div>
+
       <Popover>
         <PopoverTrigger
           render={
             <button
               type="button"
-              disabled={seat.length === 0 ? true : false}
-              className="w-full h-12 rounded-[10px] flex items-center justify-center border mb-5 disabled:opacity-50 "
+              disabled={seat.length === 0}
+              className="w-full h-12 rounded-[10px] flex items-center justify-center border mb-5 disabled:opacity-50"
             >
               Continue <MoveRight />
             </button>
           }
-        ></PopoverTrigger>
-        <PopoverContent className="w-129 h-135 flex flex-col gap-2.5 p-5  ">
+        />
+        <PopoverContent className="w-129 h-135 flex flex-col gap-2.5 p-5">
           <div>
             <div className="text-[27px]">You're almost there.</div>
-            <div className="text-[16px] text-[#A1A1A1] ">
+            <div className="text-[16px] text-[#A1A1A1]">
               Add your details to reserve these seats. No payment is collected
               in this learning app
             </div>
-            <div className="w-full  rounded-[14px] p-3 flex flex-col gap-1 border border-[#525252] ">
+            <div className="w-full rounded-[14px] p-3 flex flex-col gap-1 border border-[#525252]">
               <div className="text-[14px] font-semibold">{movie.title}</div>
               <div className="text-[12px] text-[#A1A1A1]">
                 {selectedDate} • {movie.time} • Seats{" "}
-                <span> {seat.join(",")}</span>{" "}
+                <span>{seat.join(",")}</span>
               </div>
               <div className="text-14 border-t pt-3.25 border-[#525252] flex flex-row justify-between mb-3.5">
                 <span>{seat.length}</span> <span>{total}</span>
@@ -121,29 +195,22 @@ export const Pay = ({
             <Name control={form.control} name="name" />
             <PhoneNumber control={form.control} name="phoneNumber" />
 
+            {bookingError && (
+              <div className="text-red-500 text-[12px]">{bookingError}</div>
+            )}
+
             <button
               type="button"
-              onClick={form.handleSubmit(
-                (values) => {
-                  const booking = isSubData(values);
-                  console.log("Booking data:", booking);
-
-                  const ticketId = crypto.randomUUID();
-                  sessionStorage.setItem(ticketId, JSON.stringify(booking));
-                  push(`/ticket/${ticketId}`);
-                },
-                (errors) => {
-                  console.log("Booking validation errors:", errors);
-                },
-              )}
-              className=" text-[14px] w-full h-12 rounded-[10px] justify-center items-center bg-black dark:bg-white flex text-white dark:text-black gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={!isRegistrationValid || isSubmitting}
+              onClick={handleBooking}
+              className="text-[14px] w-full h-12 rounded-[10px] justify-center items-center bg-black dark:bg-white flex text-white dark:text-black gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <ShieldCheck className="w-4" /> Confirm booking • ₮ {total}
+              <ShieldCheck className="w-4" />
+              {isSubmitting ? "Reserving..." : `Confirm booking • ₮ ${total}`}
             </button>
 
-            <div className="text-[#737373] text-[10px] ">
-              Keep your ticket link private. Your QR code is your entry
-              pass.{" "}
+            <div className="text-[#737373] text-[10px]">
+              Keep your ticket link private. Your QR code is your entry pass.
             </div>
           </div>
         </PopoverContent>

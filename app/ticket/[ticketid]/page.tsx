@@ -1,14 +1,29 @@
-import React from 'react'
+import { get } from "@vercel/blob";
+import { TicketView } from "./TicketView";
 
-const ticket = () => {
-  return (
-   <div className="w-87.5  px-4 md:px-8  lg:px-20  p-5. mx-auto  md:w-118 lg:w-118">
-      <div className="text-[10px]">CINEMA ENTRANCE</div>
-      <div className="text-[34px] font-bold">Scan. Check. Enjoy.</div>
-      <div className="text-[#A1A1A1] text-[14px]">Scan a guest's ticket to view their booking. Staff PIN is required to check</div>
-      <div></div>
-    </div>
-  )
+export const instant = false;
+
+export default async function TicketPage({
+  params,
+}: {
+  params: Promise<{ ticketid: string }>;
+}) {
+  const { ticketid } = await params;
+
+  try {
+    const result = await get(`tickets/${encodeURIComponent(ticketid)}.json`, {
+      access: "private",
+      useCache: false,
+    });
+
+    if (!result) {
+      return <TicketView ticket={null} error="Ticket not found" />;
+    }
+
+    const ticket = await new Response(result.stream).json();
+    return <TicketView ticket={ticket} />;
+  } catch (error) {
+    console.error("Failed to load ticket:", error);
+    return <TicketView ticket={null} error="Ticket not found" />;
+  }
 }
-
-export default ticket
