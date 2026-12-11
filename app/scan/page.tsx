@@ -4,8 +4,10 @@ import { Camera } from "lucide-react";
 
 import { useZxing } from "react-zxing";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 const Scan = () => {
+  const router = useRouter();
   const [result, setResult] = useState("");
   const [cameraEnabled, setCameraEnabled] = useState(false);
   const { ref } = useZxing({
@@ -13,6 +15,8 @@ const Scan = () => {
     onDecodeResult(result) {
       setResult(result.rawValue);
       setCameraEnabled(false);
+      router.push(`${result.rawValue}?qr=1`);
+
     },
   });
   return (
@@ -32,12 +36,6 @@ const Scan = () => {
               playsInline
               className="h-full w-full object-cover"
             />
-          )}
-          {result && (
-            <p className="absolute bottom-3 left-3 right-3 rounded-md bg-black/70 px-3 py-2 text-[12px] text-white">
-              <span>Last result: </span>
-              <span>{result}</span>
-            </p>
           )}
         </div>
         <button
