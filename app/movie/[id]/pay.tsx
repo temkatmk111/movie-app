@@ -34,6 +34,11 @@ export const Pay = ({
     setToday(new Date());
   }, []);
 
+  const bookingDate =
+    date === null || today === null
+      ? null
+      : format(addDays(today, date), "yyyy-MM-dd");
+
   const selectedDate =
     date === null || today === null
       ? null
@@ -108,8 +113,8 @@ export const Pay = ({
     return {
       ...values,
       seat,
-      date,
-      time,
+      date: bookingDate,
+      time: movie.time,
       movieId: movie.id,
       Title: movie.title,
       movieImage: movie.poster_path,

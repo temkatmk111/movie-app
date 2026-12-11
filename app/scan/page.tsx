@@ -7,9 +7,12 @@ import { useState } from "react";
 
 const Scan = () => {
   const [result, setResult] = useState("");
+  const [cameraEnabled, setCameraEnabled] = useState(false);
   const { ref } = useZxing({
+    paused: !cameraEnabled,
     onDecodeResult(result) {
       setResult(result.rawValue);
+      setCameraEnabled(false);
     },
   });
   return (
@@ -21,19 +24,29 @@ const Scan = () => {
         check
       </div>
       <div className="w-full rounded-[18px] p-6 border border-[#525252]   ">
-        <div className="w-full h-70 border rounded-[10px]  ">
-      
-          <video ref={ref} muted playsInline />
-          <p>
-            <span>Last result: </span>
-            <span>{result}</span>
-          </p>
+        <div className="relative w-full h-70 overflow-hidden rounded-[10px] border bg-black">
+          {cameraEnabled && (
+            <video
+              ref={ref}
+              muted
+              playsInline
+              className="h-full w-full object-cover"
+            />
+          )}
+          {result && (
+            <p className="absolute bottom-3 left-3 right-3 rounded-md bg-black/70 px-3 py-2 text-[12px] text-white">
+              <span>Last result: </span>
+              <span>{result}</span>
+            </p>
+          )}
         </div>
         <button
           type="button"
+          onClick={() => setCameraEnabled((enabled) => !enabled)}
           className="flex h-12 w-full mt-5 mb-4 bg-black dark:bg-white text-white dark:text-black rounded-[10px] items-center justify-center text-[14px] gap-2"
         >
-          <Camera className="w-4" /> Enable camera{" "}
+          <Camera className="w-4" />{" "}
+          {cameraEnabled ? "Stop camera" : "Enable camera"}
         </button>
         <div className="text-[12px] text-[#A1A1A1]">
           Camera access requires HTTPS or localhost. Scan only Box Office
