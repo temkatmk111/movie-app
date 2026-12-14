@@ -193,7 +193,7 @@ export function TicketView({
                 <div className="flex flex-col justify-center items-center w-full">
                   <QRCodeSVG
                     className="flex justify-center items-center w-fit p-1 bg-white"
-                    value={`${process.env.PROJECT_LINK || "http://localhost:3000"}/ticket/${ticket.ticketId}?qr=1/`}
+                    value={`${process.env.PROJECT_LINK}/ticket/${ticket.ticketId}?qr=1/`}
                   />
                   <div className="text-[12px] font-semibold">
                     Scan at the entrance
