@@ -1,6 +1,6 @@
 import { ArrowDown, Tv } from "lucide-react";
 import { format, parseISO } from "date-fns";
-import { redirect } from 'next/navigation';
+import { useParams, useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 
 interface TicketBooking {
@@ -26,6 +26,11 @@ export function TicketView({
   ticket: TicketBooking | null;
   error?: string;
 }) {
+  const params = useParams(); // { ticketid: "123" }
+  const searchParams = useSearchParams(); // URL дээрх ?... утгуудыг уншина
+
+  const qr = searchParams.get("qr"); // "1" эсвэл null буцаана
+  const isQr1 = qr === "1";
   const posterUrl = ticket?.movieImage
     ? `https://image.tmdb.org/t/p/w500${ticket.movieImage}`
     : undefined;
@@ -110,15 +115,19 @@ export function TicketView({
                   SAMPLE_TICKET_PREVIEW1
                 </div>
               </div>
-              <div className="flex flex-col justify-center items-center w-full">
-                <QRCodeSVG
-                  className="flex justify-center items-center w-fit p-1 bg-white"
-                  value={`https://movie-app-pied-delta.vercel.app/ticket/${ticket.ticketId}?q=1/`}
-                />
-                <div className="text-[12px] font-semibold">
-                  Scan at the entrance
+              {isQr1 ? (
+                <div className="flex flex-col justify-center items-center w-full">
+                  <QRCodeSVG
+                    className="flex justify-center items-center w-fit p-1 bg-white"
+                    value={`https://movie-app-pied-delta.vercel.app/ticket/${ticket.ticketId}?q=1/`}
+                  />
+                  <div className="text-[12px] font-semibold">
+                    Scan at the entrance
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div>tjysafdasufyukf</div>
+              )}
             </div>
           </div>
         )}
