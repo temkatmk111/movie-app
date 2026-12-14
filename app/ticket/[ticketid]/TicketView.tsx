@@ -1,3 +1,4 @@
+"use client"
 import { ArrowDown, Tv } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { useParams, useSearchParams } from "next/navigation";
@@ -26,13 +27,12 @@ export function TicketView({
   ticket: TicketBooking | null;
   error?: string;
 }) {
-  const params = useParams(); // { ticketid: "123" }
-  const searchParams = useSearchParams(); // URL дээрх ?... утгуудыг уншина
-
-  const qr = searchParams.get("qr"); // "1" эсвэл null буцаана
-  const isQr1 = qr === "1";
+  const params = useParams(); 
+  const searchParams = useSearchParams();
+  const qr = searchParams.get("qr=1"); 
+  const isQr1 = qr === "qr=1";
   const posterUrl = ticket?.movieImage
-    ? `https://image.tmdb.org/t/p/w500${ticket.movieImage}`
+    ? `https://image.tmdb.org/t/p/w500${ticket.movieImage}?qr=1`
     : undefined;
 
   const formattedDate =
@@ -117,6 +117,10 @@ export function TicketView({
               </div>
               {isQr1 ? (
                 <div className="flex flex-col justify-center items-center w-full">
+              
+                </div>
+              ) : (
+                 <div className="flex flex-col justify-center items-center w-full">
                   <QRCodeSVG
                     className="flex justify-center items-center w-fit p-1 bg-white"
                     value={`https://movie-app-pied-delta.vercel.app/ticket/${ticket.ticketId}?q=1/`}
@@ -125,8 +129,6 @@ export function TicketView({
                     Scan at the entrance
                   </div>
                 </div>
-              ) : (
-                <div>tjysafdasufyukf</div>
               )}
             </div>
           </div>
