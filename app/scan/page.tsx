@@ -15,7 +15,7 @@ const Scan = () => {
     onDecodeResult(result) {
       setResult(result.rawValue);
       setCameraEnabled(false);
-      router.push(`${result.rawValue}?qr=1`);
+      router.push(`${result.rawValue}`);
 
     },
   });
@@ -43,7 +43,7 @@ const Scan = () => {
           onClick={() => setCameraEnabled((enabled) => !enabled)}
           className="flex h-12 w-full mt-5 mb-4 bg-black dark:bg-white text-white dark:text-black rounded-[10px] items-center justify-center text-[14px] gap-2"
         >
-          <Camera className="w-4" />{" "}
+          <Camera className="w-4" />
           {cameraEnabled ? "Stop camera" : "Enable camera"}
         </button>
         <div className="text-[12px] text-[#A1A1A1]">

@@ -1,5 +1,4 @@
 import { HALLS } from "@/components/constants/halls";
-import { Armchair } from "lucide-react";
 import { Disable } from "./disable";
 
 export const Seat = ({

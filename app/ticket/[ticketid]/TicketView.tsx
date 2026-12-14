@@ -1,5 +1,6 @@
 import { ArrowDown, Tv } from "lucide-react";
 import { format, parseISO } from "date-fns";
+import { redirect } from 'next/navigation';
 import { QRCodeSVG } from "qrcode.react";
 
 interface TicketBooking {
@@ -35,7 +36,7 @@ export function TicketView({
       : "Not selected";
 
   return (
-    <div className="w-full flex justify-center">
+    <div className="w-full h-screen flex items-center justify-center">
       <div className="flex flex-col w-88">
         <div className="text-[20px] font-semibold">Booking confirmed</div>
 
@@ -93,7 +94,7 @@ export function TicketView({
                 </div>
               </div>
 
-              <div className="w-88 -m-5 p-4 py-1 mb-1 bg-[#26262680] ">
+              <div className="w-88 -m-5 p-4 py-1 mb-1 dark:bg-[#26262680] bg-[#F5F5F580] ">
                 <div className="text-[12px] text-[#A1A1A1]">Ticket holder</div>
                 <div className="text-[16px] font-semibold">Samle Guest</div>
                 <div className="text-[16px] font-semibold ">

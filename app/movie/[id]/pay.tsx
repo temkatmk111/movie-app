@@ -206,7 +206,7 @@ export const Pay = ({
 
             <button
               type="button"
-              disabled={!isRegistrationValid || isSubmitting}
+              disabled={isSubmitting}
               onClick={handleBooking}
               className="text-[14px] w-full h-12 rounded-[10px] justify-center items-center bg-black dark:bg-white flex text-white dark:text-black gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
