@@ -107,7 +107,7 @@ export function TicketView({
     }
   };
   return (
-    <div className="w-full h-screen flex items-center justify-center">
+    <div className="w-full flex items-center justify-center">
       <div className="flex flex-col w-88">
         <div className="text-[20px] font-semibold">
           {isQr1 ? "Ticket check in" : "Booking confirmed"}
@@ -193,7 +193,7 @@ export function TicketView({
                 <div className="flex flex-col justify-center items-center w-full">
                   <QRCodeSVG
                     className="flex justify-center items-center w-fit p-1 bg-white"
-                    value={`https://movie-app-pied-delta.vercel.app/ticket/${ticket.ticketId}?qr=1/`}
+                    value={`https://movie-app-pied-delta.vercel.app/ticket/${ticket.ticketId}?qr=1`}
                   />
                   <div className="text-[12px] font-semibold">
                     Scan at the entrance
