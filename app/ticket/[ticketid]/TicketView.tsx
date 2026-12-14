@@ -30,7 +30,7 @@ export function TicketView({
   const params = useParams(); 
   const searchParams = useSearchParams();
   const qr = searchParams.get("qr=1"); 
-  const isQr1 = qr === "qr=1";
+  const isQr1 = qr === "1";
   const posterUrl = ticket?.movieImage
     ? `https://image.tmdb.org/t/p/w500${ticket.movieImage}?qr=1`
     : undefined;
