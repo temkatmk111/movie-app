@@ -117,7 +117,7 @@ export function TicketView({
               </div>
               {isQr1 ? (
                 <div className="flex flex-col justify-center items-center w-full">
-              
+              sdfghjk
                 </div>
               ) : (
                  <div className="flex flex-col justify-center items-center w-full">
